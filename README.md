@@ -1,36 +1,128 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# LeadForge AI
+
+AI-powered lead intelligence platform that tracks website visitors, scores leads using multi-agent AI pipeline, and sends real-time email notifications.
+
+## Features
+
+- **Website Tracking** — JS snippet captures page views, scroll depth, clicks, and form submissions
+- **AI Lead Scoring** — Three parallel AI agents (email validation, company research, behavior analysis) produce a composite 0–100 score
+- **Intent Classification** — Leads categorized as Hot, Warm, or Cold based on weighted scoring
+- **AI Pitch Generation** — Personalized sales pitches generated for qualified leads
+- **Email Notifications** — Real-time alerts with lead summary cards via Resend
+- **Analytics Dashboard** — Lead volume trends, conversion funnel, source attribution, score distribution
+
+## Tech Stack
+
+- **Framework** — Next.js 16 (App Router)
+- **UI** — shadcn/ui + Tailwind CSS v4
+- **Database** — Supabase (PostgreSQL)
+- **Auth** — Clerk (multi-tenant organizations)
+- **AI** — OpenAI GPT-4o
+- **Event Pipeline** — Inngest
+- **Email** — Resend + React Email
+- **Charts** — Recharts
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone and install
+
+```bash
+git clone <repo-url>
+cd leadforgeai
+npm install
+```
+
+### 2. Set up environment variables
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in your keys:
+
+| Variable | Where to get it |
+|----------|----------------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase Dashboard → Settings → API |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase Dashboard → Settings → API |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase Dashboard → Settings → API |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk Dashboard → API Keys |
+| `CLERK_SECRET_KEY` | Clerk Dashboard → API Keys |
+| `CLERK_WEBHOOK_SECRET` | Clerk Dashboard → Webhooks |
+| `OPENAI_API_KEY` | OpenAI Platform → API Keys |
+| `RESEND_API_KEY` | Resend Dashboard → API Keys |
+| `INNGEST_EVENT_KEY` | Inngest Dashboard → Manage → Keys |
+| `INNGEST_SIGNING_KEY` | Inngest Dashboard → Manage → Keys |
+
+### 3. Set up database
+
+Run the schema in your Supabase SQL Editor:
+
+```bash
+# Copy contents of supabase/schema.sql and run in Supabase Dashboard → SQL Editor
+```
+
+### 4. Configure Clerk
+
+- Enable Organizations in Clerk Dashboard
+- Add a webhook endpoint pointing to `https://your-domain.com/api/webhooks/clerk`
+- Subscribe to `organization.created` and `organization.deleted` events
+
+### 5. Run dev server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### 6. Install tracking snippet
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+After creating an organization, go to Settings → Tracking Snippet and copy the embed code to your target website.
 
-## Learn More
+## Project Structure
 
-To learn more about Next.js, take a look at the following resources:
+```
+app/
+  (dashboard)/          # Dashboard routes (leads, analytics, settings)
+  api/
+    track/              # Public tracking endpoints
+    leads/              # Lead CRUD APIs
+    analytics/          # Analytics data API
+    settings/           # Settings APIs
+    inngest/            # Inngest webhook
+    webhooks/clerk/     # Clerk org sync
+  sign-in/              # Auth pages
+  sign-up/
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+components/
+  ui/                   # shadcn/ui components
+  dashboard/            # Lead table, badges, timeline, etc.
+  analytics/            # Chart components
+  settings/             # Settings form components
+  emails/               # React Email templates
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+lib/
+  agents/               # AI agent pipeline
+  supabase.js           # Database client
+  inngest.js            # Event pipeline client
+  openai.js             # AI client
+  email.js              # Email service
+  auth.js               # Auth helpers
+  dashboard.js          # Data queries
+  tracking.js           # Tracking helpers
+  organizations.js      # Org management
+```
 
-## Deploy on Vercel
+## How It Works
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. **Visitor lands on tracked website** → JS snippet collects behavioral data
+2. **Visitor submits a form** → Lead is created, `lead.created` event fires
+3. **AI pipeline runs** → Email validation, company research, behavior scoring in parallel
+4. **Consensus engine** → Weighted score (0–100) + intent tier (Hot/Warm/Cold)
+5. **Pitch generation** → AI writes personalized sales pitch for qualified leads
+6. **Notification** → Email sent to customer with lead summary card
+7. **Dashboard** → Customer views leads, analytics, and manages settings
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT
